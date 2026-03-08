@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Presupuesto Consolidado - Isla Porcada & Ciudad Satélite</title>
+    <style>
+        :root { 
+            --primary: #051422; 
+            --gold: #c5a059; 
+            --bg: #fdfdfd; 
+            --text: #333; 
+            --light-gray: #f8f8f8;
+            --border-color: #e0e0e0;
+        }
+        body { 
+            font-family: 'Garamond', serif; 
+            background-color: var(--bg); 
+            color: var(--text); 
+            margin: 0; /* Eliminado padding para que el hero image llegue al borde */
+            line-height: 1.5; 
+            position: relative;
+        }
+        
+        /* Nueva sección Hero con imagen de fondo */
+        .hero-background {
+            width: 100%;
+            height: 60vh; /* 60% de la altura de la ventana */
+            background-image: url('images/foto_hero.jpg'); /* Asegúrate que la ruta sea correcta */
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        /* Estilos para el logo flotante */
+        .floating-logo {
+            max-width: 250px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3); /* Sombra para dar efecto de flotación */
+            border-radius: 8px; /* Bordes redondeados para un look moderno */
+        }
+        
+        .container { 
+            max-width: 1100px; 
+            margin: auto; 
+            background: white; 
+            padding: 50px; 
+            border: 1px solid var(--border-color); 
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05); 
+        }
+        
+        #langToggle {
+            position: fixed; /* Fixed para que se quede en la esquina al hacer scroll */
+            top: 20px;
+            right: 20px;
+            background-color: var(--gold);
+            color: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+            z-index: 1000; /* Aseguramos que esté por encima de todo */
+        }
+        #langToggle:hover {
+            background-color: var(--primary);
+            color: var(--gold);
+        }
+
+        header { 
+            text-align: center; 
+            border-bottom: 2px solid var(--gold); 
+            padding-bottom: 30px; 
+            margin-bottom: 40px; 
+        }
+        h1 { 
+            text-transform: uppercase; 
+            letter-spacing: 6px; 
+            color: var(--primary); 
+            font-size: 2.4em; 
+            margin-bottom: 10px; 
+        }
+        .strategic-tag { 
+            color: var(--gold); 
+            font-weight: bold; 
+            font-style: italic; 
+            font-size: 1.1em; 
+        }
+
+        .kpi-row { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 20px; 
+            margin-bottom: 40px; 
+        }
+        .kpi-box { 
+            background: var(--primary); 
+            color: white; 
+            padding: 25px; 
+            text-align: center; 
+            border-radius: 2px; 
+        }
+        .kpi-box span { 
+            font-size: 0.8em; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            opacity: 0.7; 
+            display: block;
+        }
+        .kpi-box div { 
+            font-size: 1.8em; 
+            color: var(--gold); 
+            font-weight: bold; 
+            margin-top: 5px; 
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-bottom: 20px;
+        }
+        th { 
+            background: var(--light-gray); 
+            color: var(--primary); 
+            text-align: left; 
+            padding: 15px; 
+            font-size: 0.85em; 
+            text-transform: uppercase; 
+            border-bottom: 2px solid var(--gold); 
+        }
+        td { 
+            padding: 18px; 
+            border-bottom: 1px solid #f0f0f0; 
+        }
+        .monto-col { 
+            text-align: right; 
+            font-weight: bold; 
+            width: 200px; 
+            color: #111; 
+        }
+
+        tfoot td {
+            background-color: #f0f4f8;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: var(--primary);
+            border-top: 2px solid var(--gold);
+        }
+        tfoot .label-subtotal {
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .section-header { 
+            background: #f0f4f8; 
+            padding: 10px 20px; 
+            color: var(--primary); 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            border-left: 5px solid var(--gold); 
+            margin: 30px 0 15px 0; 
+        }
+
+        .providers-list {
+            background: #f9f9f9;
+            border: 1px solid var(--border-color);
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+        .provider-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            font-size: 1.05em;
+            border-bottom: 1px solid #eee;
+        }
+        .provider-item:last-child {
+            border-bottom: none;
+        }
+        .provider-item .emoji {
+            font-size: 1.5em;
+            margin-right: 15px;
+            width: 40px;
+            text-align: center;
+        }
+        .provider-item .description {
+            color: var(--text);
+        }
+        
+        .contingency-note { 
+            background: #fffcf0; 
+            border: 1px dashed var(--gold); 
+            padding: 20px; 
+            font-size: 0.9em; 
+            margin-top: 20px; 
+            border-radius: 4px; 
+        }
+        
+        .grand-total { 
+            background: var(--primary); 
+            color: white; 
+            padding: 35px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-top: 40px; 
+        }
+        .grand-total .label { 
+            font-size: 1.4em; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+        }
+        .grand-total .value { 
+            font-size: 3em; 
+            color: var(--gold); 
+            font-weight: bold; 
+        }
+
+        .footer { 
+            text-align: center; 
+            font-size: 0.9em; 
+            color: #777; 
+            margin-top: 60px; 
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Botón para cambiar de idioma -->
+<button id="langToggle">EN</button>
+
+<!-- Nueva sección Hero con imagen de fondo y logo flotante -->
+<div class="hero-background">
+    <img src="https://z-cdn-media.chatglm.cn/files/1c0a8ba4-d1b2-410e-833a-c17f2fc859d5.png?auth_key=1872963510-c3e93ab37ad4442fbc84c5607b23c3d6-0-a46c577f5e744e869e62d9262de088e8" alt="Propfastinvest Group Logo" class="floating-logo">
+</div>
+
+<div class="container">
+    <header>
+        <!-- El logo se ha movido a la sección hero -->
+        <h1 data-i18n="title">Montecarlo del Pacífico</h1>
+        <div class="strategic-tag" data-i18n="subtitle">Fase 1: Due Diligence y Adquisición Integral (Ajuste +10% Contingencia)</div>
+    </header>
+
+    <div class="kpi-row">
+        <div class="kpi-box"><span data-i18n="kpi1_label">Cierre Porcada + Tierras</span><div>$11,407,000</div></div>
+        <div class="kpi-box"><span data-i18n="kpi2_label">Fianza Casino (JCJ)</span><div>$2,200,000</div></div>
+        <div class="kpi-box"><span data-i18n="kpi3_label">Infraestructura & Estudios</span><div>$720,500</div></div>
+    </div>
+
+    <div class="section-header" data-i18n="section1_header">1. Adquisición y Blindaje Legal (Día 1-45)</div>
+    <table>
+        <thead>
+            <tr>
+                <th data-i18n="table1_h1">Hito Estratégico</th>
+                <th data-i18n="table1_h2">Proveedor / Autoridad</th>
+                <th class="monto-col" data-i18n="table1_h3">Inversión (USD)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td data-i18n="table1_r1_c1">Fianza para Licencia de Casino Boutique</td><td data-i18n="table1_r1_c2">Junta de Control de Juegos</td><td class="monto-col">$2,200,000</td></tr>
+            <tr><td data-i18n="table1_r2_c1">Depósito Arras (10%) + Fincas Continental</td><td data-i18n="table1_r2_c2">Escrow / Registro Público</td><td class="monto-col">$1,265,000</td></tr>
+            <tr><td data-i18n="table1_r3_c1">Estatuto de Zona Franca Turística (MICI)</td><td data-i18n="table1_r3_c2">Gabinete de Zonas Francas</td><td class="monto-col">$93,500</td></tr>
+            <tr><td data-i18n="table1_r4_c1">Legal Patrimonial & Concesión Arqueológica</td><td data-i18n="table1_r4_c2">Min. Cultura (Isla Azúcar)</td><td class="monto-col">$38,500</td></tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2" class="label-subtotal" data-i18n="subtotal_label">Subtotal (Día 1-45)</td>
+                <td class="monto-col">$3,597,000</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="section-header" data-i18n="section2_header">2. Ingeniería de Campo y Patrimonio (Día 45-90)</div>
+    <table>
+        <thead>
+            <tr>
+                <th data-i18n="table2_h1">Estudio / Acción</th>
+                <th data-i18n="table2_h2">Detalle Técnico</th>
+                <th class="monto-col" data-i18n="table2_h3">Inversión (USD)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td data-i18n="table2_r1_c1">Mapeo LiDAR Porcada & Isla Azúcar</td><td data-i18n="table2_r1_c2">Drones de Penetración Foliar</td><td class="monto-col">$82,500</td></tr>
+            <tr><td data-i18n="table2_r2_c1">Batimetría Canal de Conexión (20 min)</td><td data-i18n="table2_r2_c2">Ruta Marina Pueblo-Isla</td><td class="monto-col">$44,000</td></tr>
+            <tr><td data-i18n="table2_r3_c1">Evaluación Pirámide Precolombina</td><td data-i18n="table2_r3_c2">Arqueólogos Certificados</td><td class="monto-col">$71,500</td></tr>
+            <tr><td data-i18n="table2_r4_c1">Logística Helitransportada y Seguridad</td><td data-i18n="table2_r4_c2">Puente Aéreo de Inspección</td><td class="monto-col">$253,000</td></tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2" class="label-subtotal" data-i18n="subtotal_label">Subtotal (Día 45-90)</td>
+                <td class="monto-col">$451,000</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="section-header" data-i18n="section3_header">3. Licencias y Máster Plan Satélite (Día 90-120)</div>
+    <table>
+        <thead>
+            <tr>
+                <th data-i18n="table3_h1">Permisos y Diseño</th>
+                <th data-i18n="table3_h2">Hito de Control</th>
+                <th class="monto-col" data-i18n="table3_h3">Inversión (USD)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td data-i18n="table3_r1_c1">Diseño Urbanístico Ciudad 3,800 fam.</td><td data-i18n="table3_r1_c2">HOK / Urbanismo Regional</td><td class="monto-col">$242,000</td></tr>
+            <tr><td data-i18n="table3_r2_c1">Diseño Hospital y Complejo Educativo</td><td data-i18n="table3_r2_c2">Min. Salud / Arquitectura</td><td class="monto-col">$49,500</td></tr>
+            <tr><td data-i18n="table3_r3_c1">Pago Final Saldo Adquisición</td><td data-i18n="table3_r3_c2">Cierre Escrituración</td><td class="monto-col">$10,142,000</td></tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2" class="label-subtotal" data-i18n="subtotal_label">Subtotal (Día 90-120)</td>
+                <td class="monto-col">$10,433,500</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="section-header" data-i18n="providers_header">Proveedores Locales Asignados</div>
+    <div class="providers-list">
+        <div class="provider-item">
+            <span class="emoji">🛡️</span>
+            <span class="description" data-i18n="provider_legal">Legal & Escrow: Morgan & Morgan (Panamá HQ).</span>
+        </div>
+        <div class="provider-item">
+            <span class="emoji">🛰️</span>
+            <span class="description" data-i18n="provider_drones">Drones/LiDAR: Topolabs Panamá (Especialistas en zonas selváticas).</span>
+        </div>
+        <div class="provider-item">
+            <span class="emoji">🛥️</span>
+            <span class="description" data-i18n="provider_bathymetry">Batimetría: Oceanic Engineering Research (Base en David, Chiriquí).</span>
+        </div>
+        <div class="provider-item">
+            <span class="emoji">🚁</span>
+            <span class="description" data-i18n="provider_logistics">Logística Aérea: Helipan Corp (Servicio VIP desde Albrook).</span>
+        </div>
+        <div class="provider-item">
+            <span class="emoji">⚖️</span>
+            <span class="description" data-i18n="provider_government">Soberanía: Consultoría de Enlace Gubernamental (Ex-Cancillería/Senan).</span>
+        </div>
+    </div>
+
+    <div class="contingency-note" data-i18n="contingency_note">
+        <strong>NOTA FINANCIERA:</strong> Todos los valores anteriores incluyen un incremento del <strong>10% sobre el coste nominal</strong>. Este fondo de maniobra asegura que cualquier retraso en la obtención del estatus de "Zona Franca" o requerimientos adicionales de MiAmbiente no afecten la liquidez operativa del proyecto.
+    </div>
+
+    <div class="grand-total">
+        <div class="label" data-i18n="grand_total_label">Total Capital Fase 1 (+ Contingencia)</div>
+        <div class="value">$14,327,500</div>
+    </div>
+
+    <div class="footer">
+        <p data-i18n="copyright">© 2026 Propfastinvest Group Ltd (Desarrollo la Porcada)</p>
+    </div>
+</div>
+
+<script>
+    const langToggle = document.getElementById('langToggle');
+    const htmlElement = document.documentElement;
+    
+    const translations = {
+        es: {
+            title: "Montecarlo del Pacífico",
+            subtitle: "Fase 1: Due Diligence y Adquisición Integral (Ajuste +10% Contingencia)",
+            kpi1_label: "Cierre Porcada + Tierras",
+            kpi2_label: "Fianza Casino (JCJ)",
+            kpi3_label: "Infraestructura & Estudios",
+            section1_header: "1. Adquisición y Blindaje Legal (Día 1-45)",
+            table1_h1: "Hito Estratégico",
+            table1_h2: "Proveedor / Autoridad",
+            table1_h3: "Inversión (USD)",
+            table1_r1_c1: "Fianza para Licencia de Casino Boutique",
+            table1_r1_c2: "Junta de Control de Juegos",
+            table1_r2_c1: "Depósito Arras (10%) + Fincas Continental",
+            table1_r2_c2: "Escrow / Registro Público",
+            table1_r3_c1: "Estatuto de Zona Franca Turística (MICI)",
+            table1_r3_c2: "Gabinete de Zonas Francas",
+            table1_r4_c1: "Legal Patrimonial & Concesión Arqueológica",
+            table1_r4_c2: "Min. Cultura (Isla Azúcar)",
+            section2_header: "2. Ingeniería de Campo y Patrimonio (Día 45-90)",
+            table2_h1: "Estudio / Acción",
+            table2_h2: "Detalle Técnico",
+            table2_h3: "Inversión (USD)",
+            table2_r1_c1: "Mapeo LiDAR Porcada & Isla Azúcar",
+            table2_r1_c2: "Drones de Penetración Foliar",
+            table2_r2_c1: "Batimetría Canal de Conexión (20 min)",
+            table2_r2_c2: "Ruta Marina Pueblo-Isla",
+            table2_r3_c1: "Evaluación Pirámide Precolombina",
+            table2_r3_c2: "Arqueólogos Certificados",
+            table2_r4_c1: "Logística Helitransportada y Seguridad",
+            table2_r4_c2: "Puente Aéreo de Inspección",
+            section3_header: "3. Licencias y Máster Plan Satélite (Día 90-120)",
+            table3_h1: "Permisos y Diseño",
+            table3_h2: "Hito de Control",
+            table3_h3: "Inversión (USD)",
+            table3_r1_c1: "Diseño Urbanístico Ciudad 3,800 fam.",
+            table3_r1_c2: "HOK / Urbanismo Regional",
+            table3_r2_c1: "Diseño Hospital y Complejo Educativo",
+            table3_r2_c2: "Min. Salud / Arquitectura",
+            table3_r3_c1: "Pago Final Saldo Adquisición",
+            table3_r3_c2: "Cierre Escrituración",
+            providers_header: "Proveedores Locales Asignados",
+            provider_legal: "Legal & Escrow: Morgan & Morgan (Panamá HQ).",
+            provider_drones: "Drones/LiDAR: Topolabs Panamá (Especialistas en zonas selváticas).",
+            provider_bathymetry: "Batimetría: Oceanic Engineering Research (Base en David, Chiriquí).",
+            provider_logistics: "Logística Aérea: Helipan Corp (Servicio VIP desde Albrook).",
+            provider_government: "Soberanía: Consultoría de Enlace Gubernamental (Ex-Cancillería/Senan).",
+            contingency_note: '<strong>NOTA FINANCIERA:</strong> Todos los valores anteriores incluyen un incremento del <strong>10% sobre el coste nominal</strong>. Este fondo de maniobra asegura que cualquier retraso en la obtención del estatus de "Zona Franca" o requerimientos adicionales de MiAmbiente no afecten la liquidez operativa del proyecto.',
+            grand_total_label: "Total Capital Fase 1 (+ Contingencia)",
+            copyright: "© 2026 Propfastinvest Group Ltd (Desarrollo la Porcada)",
+            subtotal_label: "Subtotal"
+        },
+        en: {
+            title: "Montecarlo del Pacific",
+            subtitle: "Phase 1: Due Diligence and Integral Acquisition (Adjustment +10% Contingency)",
+            kpi1_label: "Porcada + Land Closing",
+            kpi2_label: "Casino Bond (JCJ)",
+            kpi3_label: "Infrastructure & Studies",
+            section1_header: "1. Acquisition and Legal Shielding (Day 1-45)",
+            table1_h1: "Strategic Milestone",
+            table1_h2: "Provider / Authority",
+            table1_h3: "Investment (USD)",
+            table1_r1_c1: "Bond for Boutique Casino License",
+            table1_r1_c2: "Gaming Control Board",
+            table1_r2_c1: "Deposit Arras (10%) + Continental Fincas",
+            table1_r2_c2: "Escrow / Public Registry",
+            table1_r3_c1: "Tourist Free Zone Statute (MICI)",
+            table1_r3_c2: "Free Zone Cabinet",
+            table1_r4_c1: "Asset Legal & Archaeological Concession",
+            table1_r4_c2: "Min. Culture (Isla Azúcar)",
+            section2_header: "2. Field Engineering and Heritage (Day 45-90)",
+            table2_h1: "Study / Action",
+            table2_h2: "Technical Detail",
+            table2_h3: "Investment (USD)",
+            table2_r1_c1: "LiDAR Mapping Porcada & Isla Azúcar",
+            table2_r1_c2: "Foliage Penetration Drones",
+            table2_r2_c1: "Connection Channel Bathymetry (20 min)",
+            table2_r2_c2: "Town-Island Sea Route",
+            table2_r3_c1: "Pre-Columbian Pyramid Assessment",
+            table2_r3_c2: "Certified Archaeologists",
+            table2_r4_c1: "Helicopter Logistics and Security",
+            table2_r4_c2: "Inspection Air Bridge",
+            section3_header: "3. Licenses and Satellite Master Plan (Day 90-120)",
+            table3_h1: "Permits and Design",
+            table3_h2: "Control Milestone",
+            table3_h3: "Investment (USD)",
+            table3_r1_c1: "Urban Design City 3,800 fam.",
+            table3_r1_c2: "HOK / Regional Urbanism",
+            table3_r2_c1: "Hospital and Educational Complex Design",
+            table3_r2_c2: "Min. Health / Architecture",
+            table3_r3_c1: "Final Payment Acquisition Balance",
+            table3_r3_c2: "Deed Closing",
+            providers_header: "Assigned Local Providers",
+            provider_legal: "Legal & Escrow: Morgan & Morgan (Panama HQ).",
+            provider_drones: "Drones/LiDAR: Topolabs Panama (Jungle zone specialists).",
+            provider_bathymetry: "Bathymetry: Oceanic Engineering Research (Base in David, Chiriqui).",
+            provider_logistics: "Air Logistics: Helipan Corp (VIP service from Albrook).",
+            provider_government: "Sovereignty: Government Liaison Consulting (Ex-Chancellery/Senan).",
+            contingency_note: '<strong>FINANCIAL NOTE:</strong> All previous values include a <strong>10% increase over the nominal cost</strong>. This maneuvering fund ensures that any delay in obtaining "Free Zone" status or additional requirements from MiAmbiente do not affect the project\'s operational liquidity.',
+            grand_total_label: "Total Capital Phase 1 (+ Contingency)",
+            copyright: "© 2026 Propfastinvest Group Ltd (Developing Porcada)",
+            subtotal_label: "Subtotal"
+        }
+    };
+
+    function updateLanguage(lang) {
+        htmlElement.lang = lang;
+        langToggle.textContent = lang === 'es' ? 'EN' : 'ES';
+        document.querySelectorAll('[data-i18n]').forEach(element => {
+            const key = element.getAttribute('data-i18n');
+            element.innerHTML = translations[lang][key];
+        });
+    }
+
+    langToggle.addEventListener('click', () => {
+        const newLang = htmlElement.lang === 'es' ? 'en' : 'es';
+        updateLanguage(newLang);
+    });
+
+    updateLanguage('es');
+</script>
+
+</body>
+</html>
